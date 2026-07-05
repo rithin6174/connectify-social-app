@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const mongoose = require('mongoose');
 const session = require('express-session');
@@ -9,17 +11,27 @@ const Post = require('./models/Post');
 const User = require('./models/User'); 
 
 const app = express();
-const PORT = 3000;
+const express = require('express');
+const mongoose = require('mongoose');
+const session = require('express-session');
+const bcrypt = require('bcryptjs');
+const multer = require('multer');
+const path = require('path');
+
+const Post = require('./models/Post'); 
+const User = require('./models/User'); 
+
+const app = express();
+const PORT = process.env.PORT || 3000;
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({ secret: 'my-super-secret-key', resave: false, saveUninitialized: false }));
-
 app.use((req, res, next) => { res.locals.user = req.session.user || null; next(); });
 
-mongoose.connect('mongodb://127.0.0.1:27017/social-media')
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/social-media')
     .then(() => console.log('Successfully connected to MongoDB!'))
     .catch(err => console.error('MongoDB connection error:', err));
 
