@@ -1,16 +1,4 @@
 require('dotenv').config();
-
-const express = require('express');
-const mongoose = require('mongoose');
-const session = require('express-session');
-const bcrypt = require('bcryptjs');
-const multer = require('multer');
-const path = require('path');
-
-const Post = require('./models/Post'); 
-const User = require('./models/User'); 
-
-const app = express();
 const express = require('express');
 const mongoose = require('mongoose');
 const session = require('express-session');
@@ -29,6 +17,7 @@ app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({ secret: 'my-super-secret-key', resave: false, saveUninitialized: false }));
+
 app.use((req, res, next) => { res.locals.user = req.session.user || null; next(); });
 
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/social-media')
@@ -63,26 +52,19 @@ app.post('/login', async (req, res) => {
 });
 app.get('/logout', (req, res) => { req.session.destroy(() => { res.redirect('/'); }); });
 
-// --- NEW SEARCH ROUTE --- //
+// --- SEARCH ROUTE --- //
 app.get('/search', async (req, res) => {
-    // Grab the 'q' variable from the URL (e.g., localhost:3000/search?q=hello)
     const searchQuery = req.query.q;
-    
-    // If they searched nothing, send them home
     if (!searchQuery) return res.redirect('/');
 
-    // 1. Search Users: Find users where the username contains the search query
-    // $options: 'i' makes it case-insensitive (ignores upper/lowercase)
     const matchedUsers = await User.find({ 
         username: { $regex: searchQuery, $options: 'i' } 
     });
 
-    // 2. Search Posts: Find posts where the content contains the search query
     const matchedPosts = await Post.find({ 
         content: { $regex: searchQuery, $options: 'i' } 
     }).sort({ createdAt: -1 });
 
-    // Render the search page with both arrays of data
     res.render('search', {
         searchQuery: searchQuery,
         users: matchedUsers,
