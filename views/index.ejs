@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageName %> - Connectify</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/"><h1>Connectify</h1></a>
+        
+        <form action="/search" method="GET" class="search-form">
+            <input type="text" name="q" placeholder="Search users or posts..." required>
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="nav-controls">
+            <% if (user) { %>
+                <span>Hello, <a href="/profile/<%= user.username %>" class="nav-link"><%= user.username %></a>!</span>
+                <a href="/logout" class="nav-link">Log Out</a>
+            <% } else { %>
+                <a href="/login" class="nav-link">Log In</a>
+                <a href="/signup" class="nav-link">Sign Up</a>
+            <% } %>
+        </div>
+    </nav>
+
+    <main class="feed-container">
+        <% if (user) { %>
+            <div class="post-card create-post-form">
+                <form action="/add-post" method="POST" enctype="multipart/form-data">
+                    <textarea name="content" rows="3" placeholder="What's on your mind, <%= user.username %>?" required></textarea>
+                    <input type="file" name="image" accept="image/*">
+                    <button type="submit">Post to Feed</button>
+                </form>
+            </div>
+        <% } else { %>
+            <div class="post-card" style="text-align: center; color: #65676B;">
+                <h3>Please <a href="/login" class="nav-link">Log In</a> or <a href="/signup" class="nav-link">Sign Up</a> to create a post!</h3>
+            </div>
+        <% } %>
+
+        <% posts.forEach(post => { %>
+            <div class="post-card">
+                <div class="post-header">
+                    <a href="/profile/<%= post.author %>" class="post-author-link"><%= post.author %></a>
+                    <% if (user && user.id === post.authorId) { %>
+                        <div class="post-actions">
+                            <a href="/edit-post/<%= post._id %>" class="edit-btn">Edit</a>
+                            <form action="/delete-post/<%= post._id %>" method="POST" style="margin: 0;">
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="post-content"><%= post.content %></div>
+                
+                <% if (post.image) { %>
+                    <img src="/uploads/<%= post.image %>" class="post-image" alt="Post attachment">
+                <% } %>
+                
+                <div class="post-footer">
+                    <div class="like-section">
+                        <form action="/like-post/<%= post._id %>" method="POST" style="margin: 0;">
+                            <button type="submit" class="like-btn">👍 Like</button>
+                        </form>
+                        <span class="like-count"><%= post.likes || 0 %> Likes</span>
+                    </div>
+                    <div class="post-date"><%= post.createdAt.toLocaleString() %></div>
+                </div>
+                <div class="comments-section">
+                    <% (post.comments || []).forEach(comment => { %>
+                        <div class="comment-bubble"><b><%= comment.author %></b> <%= comment.text %></div>
+                    <% }) %>
+                    <form action="/add-comment/<%= post._id %>" method="POST" class="comment-form">
+                        <input type="text" name="commentText" placeholder="Write a comment..." required>
+                        <button type="submit">Reply</button>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+    </main>
+</body>
+</html>

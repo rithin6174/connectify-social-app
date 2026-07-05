@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search: <%= searchQuery %> - Connectify</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/"><h1>Connectify</h1></a>
+        <form action="/search" method="GET" class="search-form">
+            <input type="text" name="q" value="<%= searchQuery %>" required>
+            <button type="submit">Search</button>
+        </form>
+        <div class="nav-controls">
+            <% if (user) { %>
+                <span>Hello, <a href="/profile/<%= user.username %>" class="nav-link"><%= user.username %></a>!</span>
+                <a href="/logout" class="nav-link">Log Out</a>
+            <% } else { %>
+                <a href="/login" class="nav-link">Log In</a>
+                <a href="/signup" class="nav-link">Sign Up</a>
+            <% } %>
+        </div>
+    </nav>
+
+    <main class="feed-container">
+        <h2 style="margin-bottom: 20px; color: #1c1e21;">Search Results for "<%= searchQuery %>"</h2>
+
+        <h3 style="margin-bottom: 10px; color: #65676B;">People</h3>
+        <% if (users.length === 0) { %>
+            <p style="margin-bottom: 20px; color: #65676B;">No users found.</p>
+        <% } %>
+        
+        <% users.forEach(foundUser => { %>
+            <div class="user-result-card">
+                <div class="user-result-avatar"><%= foundUser.username.charAt(0).toUpperCase() %></div>
+                <a href="/profile/<%= foundUser.username %>" class="post-author-link" style="font-size: 18px;"><%= foundUser.username %></a>
+            </div>
+        <% }) %>
+
+        <hr style="border: 0; border-top: 1px solid #ccd0d5; margin: 30px 0;">
+
+        <h3 style="margin-bottom: 15px; color: #65676B;">Posts</h3>
+        <% if (posts.length === 0) { %>
+            <p style="margin-bottom: 20px; color: #65676B;">No posts match your search.</p>
+        <% } %>
+
+        <% posts.forEach(post => { %>
+            <div class="post-card">
+                <div class="post-header">
+                    <a href="/profile/<%= post.author %>" class="post-author-link"><%= post.author %></a>
+                </div>
+                <div class="post-content"><%= post.content %></div>
+                
+                <% if (post.image) { %>
+                    <img src="/uploads/<%= post.image %>" class="post-image" alt="Post attachment">
+                <% } %>
+                <div class="post-footer">
+                    <div class="post-date"><%= post.createdAt.toLocaleString() %></div>
+                </div>
+            </div>
+        <% }) %>
+    </main>
+</body>
+</html>
